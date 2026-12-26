@@ -14,8 +14,15 @@ _clawed_may_install() {
   [[ $- == *i* ]] && [[ -z "${CLAWED_CCLI_INSTALLING:-}" ]]
 }
 
+# A persistent host-policy marker survives shell snapshots and profile reloads.
+# It suppresses Claude only; existing Node and OpenClaw setup stays available.
+_clawed_claude_disabled() {
+  [[ -e "$HOME/.config/clawed/disable-claude" ]]
+}
+
 # Install Claude Code if not already installed
 install_claude_code() {
+  _clawed_claude_disabled && return 0
   if command -v claude &>/dev/null; then
     return 0
   fi
@@ -93,6 +100,10 @@ _symlink_nvm_bins
 # Claude CLI alias - skip permissions prompt
 # When running as root, delegate to a temporary non-root user to bypass the restriction
 ccli() {
+  if _clawed_claude_disabled; then
+    echo "Claude CLI disabled by host policy." >&2
+    return 126
+  fi
   if [ "$(id -u)" -eq 0 ]; then
     local _ccli_user="clauderunner"
     if ! id "$_ccli_user" &>/dev/null; then
