@@ -19,7 +19,18 @@ This will:
 
 ## Claude Code Setup
 
-Claude Code is installed automatically when the scripts are sourced. To authenticate, you have two options:
+Claude Code is installed automatically when an interactive shell sources the scripts and the executable is missing. Non-interactive shells never install it.
+
+On a host that must not use Claude, create the persistent policy marker:
+
+```bash
+install -d -m 700 "$HOME/.config/clawed"
+install -m 600 /dev/null "$HOME/.config/clawed/disable-claude"
+```
+
+The marker prevents source-time Claude installation and makes `ccli` return 126 before creating a runner, copying credentials, or changing permissions. It survives profile reloads and a missing or broken Claude executable. It does not remove existing binaries or credentials, block direct binary execution, or change Node/OpenClaw setup. Review existing artifacts separately. Removing the marker explicitly restores the original behavior.
+
+To authenticate on a host where Claude is enabled, you have two options:
 
 ### Option A: OAuth Login (uses your Claude Pro/Max subscription)
 
